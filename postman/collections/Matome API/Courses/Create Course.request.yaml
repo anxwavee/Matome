@@ -1,0 +1,18 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/courses'
+order: 3000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "New Course",
+      "teacher": "T. Teacher",
+      "room": "Room 101",
+      "progress": 0.0,
+      "color": "Blue",
+      "cover": "cover_default"
+    }

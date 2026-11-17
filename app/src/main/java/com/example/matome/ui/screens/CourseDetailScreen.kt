@@ -19,9 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.example.matome.data.Course
+import com.example.matome.domain.model.Course
 import com.example.matome.data.SampleData
-import com.example.matome.data.Task
+import com.example.matome.domain.model.Task
 import com.example.matome.ui.components.CourseCover
 import com.example.matome.ui.components.EmptyState
 import com.example.matome.ui.components.InfoRow

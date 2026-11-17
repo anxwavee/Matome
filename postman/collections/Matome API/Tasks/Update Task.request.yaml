@@ -1,0 +1,23 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/tasks/:id'
+order: 7000
+pathVariables:
+  - key: id
+    value: '1'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "courseId": 2,
+      "title": "Finish linear regression notebook",
+      "description": "Complete the last two exercises and plot the loss curve.",
+      "deadline": "29.09",
+      "timeLeft": "3 h left",
+      "isUrgent": true,
+      "isDueToday": true,
+      "isCompleted": false
+    }

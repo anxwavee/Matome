@@ -1,0 +1,8 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/tasks'
+order: 5000
+queryParams:
+  - key: isDueToday
+    value: 'true'
+    description: Filter tasks due today

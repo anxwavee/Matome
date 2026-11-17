@@ -11,7 +11,7 @@ import com.example.matome.ui.screens.CourseDetailScreen
 import com.example.matome.ui.screens.HomeScreen
 import com.example.matome.ui.screens.SettingsScreen
 import com.example.matome.ui.screens.TaskDetailScreen
-import com.example.matome.ui.screens.TasksRoute
+import com.example.matome.presentation.tasks.TasksRoute
 
 object Routes {
     const val HOME = "home"

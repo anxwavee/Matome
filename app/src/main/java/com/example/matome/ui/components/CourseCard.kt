@@ -27,7 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.matome.data.Course
+import com.example.matome.domain.model.Course
 import com.example.matome.data.SampleData
 import com.example.matome.ui.theme.MatomeTheme
 import com.example.matome.ui.theme.Spacing

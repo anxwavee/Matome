@@ -1,6 +1,7 @@
-package com.example.matome.data
+// M
 
-import androidx.annotation.DrawableRes
+package com.example.matome.domain.model
+
 
 enum class CourseColor { Blue, Green, Yellow }
 
@@ -11,7 +12,7 @@ data class Course(
     val room: String,
     val progress: Float,
     val color: CourseColor,
-    @DrawableRes val coverRes: Int,
+    val coverRes: Int,
 )
 
 data class Task(

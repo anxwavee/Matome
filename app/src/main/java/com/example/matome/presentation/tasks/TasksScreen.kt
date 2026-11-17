@@ -1,4 +1,4 @@
-package com.example.matome.ui.screens
+package com.example.matome.presentation.tasks
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -77,64 +77,76 @@ fun TasksScreen(
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
 
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = onSearchChange,
-                label = { Text("Search tasks") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
-            )
+            when (val state = uiState) {
 
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = Spacing.m, vertical = Spacing.s),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-            ) {
-                items(TaskFilter.entries) { filter ->
-                    FilterChip(
-                        selected = filter == uiState.selectedFilter,
-                        onClick = { onFilterSelected(filter) },
-                        label = { Text(filter.label) },
-                    )
-                }
-            }
-
-            when {
-                uiState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+//                 1. Loading -> spinner
+                is TasksUiState.Loading -> Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
                     CircularProgressIndicator()
                 }
 
-                uiState.error != null -> Column(
+                // 2. Error -> message + Retry button
+                is TasksUiState.Error -> Column(
                     modifier = Modifier.fillMaxSize().padding(Spacing.m),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(uiState.error, color = MaterialTheme.colorScheme.error)
+                    Text(state.message, color = MaterialTheme.colorScheme.error)
                     Button(onClick = onRetry, modifier = Modifier.padding(top = Spacing.s)) {
                         Text("Retry")
                     }
                 }
 
-                uiState.tasks.isEmpty() -> EmptyState(
-                    title = "No tasks here",
-                    message = "Nothing matches your search or the \"${uiState.selectedFilter.label}\" filter.",
-                )
+                // 3. Success -> search, filters, list
+                // R2
+                is TasksUiState.Success -> {
+                    OutlinedTextField(
+                        value = state.searchQuery,
+                        onValueChange = onSearchChange,
+                        label = { Text("Search tasks") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
+                    )
 
-                else -> LazyColumn(
-                    contentPadding = PaddingValues(Spacing.m),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.s),
-                ) {
-                    items(uiState.tasks, key = { it.id }) { task ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = task.isCompleted,
-                                onCheckedChange = { onToggleCompleted(task.id) },
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = Spacing.m, vertical = Spacing.s),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                    ) {
+                        items(TaskFilter.entries) { filter ->
+                            FilterChip(
+                                selected = filter == state.selectedFilter,
+                                onClick = { onFilterSelected(filter) },
+                                label = { Text(filter.label) },
                             )
-                            TaskCard(
-                                task = task,
-                                course = uiState.courses.find { it.id == task.courseId },
-                                onClick = { onTaskClick(task.id) },
-                                modifier = Modifier.weight(1f),
-                            )
+                        }
+                    }
+
+                    if (state.tasks.isEmpty()) {
+                        EmptyState(
+                            title = "No tasks here",
+                            message = "Nothing matches your search or the \"${state.selectedFilter.label}\" filter.",
+                        )
+                    } else {
+                        LazyColumn(
+                            contentPadding = PaddingValues(Spacing.m),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                        ) {
+                            items(state.tasks, key = { it.id }) { task ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(
+                                        checked = task.isCompleted,
+                                        onCheckedChange = { onToggleCompleted(task.id) },
+                                    )
+                                    TaskCard(
+                                        task = task,
+                                        course = state.courses.find { it.id == task.courseId },
+                                        onClick = { onTaskClick(task.id) },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -156,22 +168,22 @@ private fun PreviewTasks(state: TasksUiState) {
 
 @Preview(showBackground = true, name = "Loading")
 @Composable
-private fun TasksLoadingPreview() = PreviewTasks(TasksUiState(isLoading = true))
+private fun TasksLoadingPreview() = PreviewTasks(TasksUiState.Loading)
 
 @Preview(showBackground = true, name = "Content")
 @Composable
 private fun TasksContentPreview() = PreviewTasks(
-    TasksUiState(tasks = SampleData.tasks, courses = SampleData.courses)
+    TasksUiState.Success(tasks = SampleData.tasks, courses = SampleData.courses)
 )
 
 @Preview(showBackground = true, name = "Empty")
 @Composable
 private fun TasksEmptyPreview() = PreviewTasks(
-    TasksUiState(searchQuery = "xyz", courses = SampleData.courses)
+    TasksUiState.Success(tasks = emptyList(), courses = SampleData.courses, searchQuery = "xyz")
 )
 
 @Preview(showBackground = true, name = "Error")
 @Composable
 private fun TasksErrorPreview() = PreviewTasks(
-    TasksUiState(error = "Couldn't load tasks. Try again.")
+    TasksUiState.Error("No connection. Check your internet and try again.")
 )

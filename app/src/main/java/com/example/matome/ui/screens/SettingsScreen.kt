@@ -1,5 +1,27 @@
 package com.example.matome.ui.screens
 
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.matome.R
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.matome.ui.profile.ProfileViewModel
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,7 +57,7 @@ import com.example.matome.ui.components.SectionHeader
 import com.example.matome.ui.theme.MatomeTheme
 import com.example.matome.ui.theme.Spacing
 
-private val AvatarSize = 48.dp
+private val AvatarSize = 64.dp
 
 @Composable
 fun SettingsScreen(
@@ -43,7 +65,35 @@ fun SettingsScreen(
     onBottomNavClick: (route: String) -> Unit,
     modifier: Modifier = Modifier,
     userName: String = SampleData.USER_NAME,
+    profileViewModel: ProfileViewModel = viewModel(),
 ) {
+    val context = LocalContext.current
+    val photoState by profileViewModel.uiState.collectAsStateWithLifecycle()
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicturePreview()
+    ) { bitmap -> profileViewModel.onPhotoResult(bitmap) }
+
+    val openCamera: () -> Unit = {
+        try {
+            cameraLauncher.launch(null)
+        } catch (e: ActivityNotFoundException) {
+            profileViewModel.onCameraUnavailable()
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> if (profileViewModel.onPermissionResult(granted)) openCamera() }
+
+    val onAvatarClick: () -> Unit = {
+        if (profileViewModel.onAvatarTapped()) {
+            val alreadyGranted = ContextCompat.checkSelfPermission(
+                context, Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
+            if (alreadyGranted) openCamera() else permissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
 
     var remindersOn by remember { mutableStateOf(true) }
     var showActivity by remember { mutableStateOf(true) }
@@ -70,21 +120,48 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.m),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.AccountCircle,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(AvatarSize),
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(AvatarSize)
+                            .clip(CircleShape)
+                            .clickable(enabled = !photoState.isLoading, onClick = onAvatarClick),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val photo = photoState.photo
+                        when {
+                            photoState.isLoading -> CircularProgressIndicator(modifier = Modifier.size(32.dp))
+                            photo != null -> Image(
+                                bitmap = photo.asImageBitmap(),
+                                contentDescription = stringResource(R.string.profile_photo_content_description),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(AvatarSize),
+                            )
+                            else -> Icon(
+                                imageVector = Icons.Filled.AccountCircle,
+                                contentDescription = stringResource(R.string.profile_photo_add_content_description),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(AvatarSize),
+                            )
+                        }
+                    }
                     Column {
                         Text(text = userName, style = MaterialTheme.typography.titleMedium)
                         Text(
-                            text = "University student",
+                            text = stringResource(R.string.profile_photo_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
+            }
+
+            photoState.errorRes?.let { errorRes ->
+                Text(
+                    text = stringResource(errorRes),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                TextButton(onClick = onAvatarClick) { Text(stringResource(R.string.profile_photo_retry)) }
             }
 
             SectionHeader(title = "Preferences")

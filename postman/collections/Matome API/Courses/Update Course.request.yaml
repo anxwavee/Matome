@@ -1,0 +1,21 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/courses/:id'
+order: 4000
+pathVariables:
+  - key: id
+    value: '1'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Android Development",
+      "teacher": "A. Serikbayev",
+      "room": "Room 402",
+      "progress": 0.7,
+      "color": "Blue",
+      "cover": "cover_android"
+    }

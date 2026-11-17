@@ -1,0 +1,20 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/tasks'
+order: 6000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "courseId": 1,
+      "title": "New Task",
+      "description": "Task description here.",
+      "deadline": "10.10",
+      "timeLeft": "3 days left",
+      "isUrgent": false,
+      "isDueToday": false,
+      "isCompleted": false
+    }

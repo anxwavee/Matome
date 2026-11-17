@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">Matome</string>
+
+    <string name="profile_photo_hint">Tap the photo to change it</string>
+    <string name="profile_photo_content_description">Profile photo</string>
+    <string name="profile_photo_add_content_description">Add profile photo</string>
+    <string name="profile_photo_retry">Retry</string>
+    <string name="profile_photo_error_permission_denied">Camera permission denied. If no dialog appears, Go to Settings -> Apps -> Matome -> Allow camera.</string>
+    <string name="profile_photo_error_cancelled">No photo was taken. Tap Retry to try again.</string>
+    <string name="profile_photo_error_no_camera">No camera app found on this device.</string>
 </resources>

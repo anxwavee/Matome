@@ -4,7 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
-import com.example.matome.data.CourseColor
+import com.example.matome.domain.model.CourseColor
 
 @Composable
 @ReadOnlyComposable

@@ -1,0 +1,8 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/tasks'
+order: 4000
+queryParams:
+  - key: isUrgent
+    value: 'true'
+    description: Filter urgent tasks only

@@ -1,0 +1,8 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/tasks'
+order: 3000
+queryParams:
+  - key: courseId
+    value: '1'
+    description: Filter tasks by course ID
