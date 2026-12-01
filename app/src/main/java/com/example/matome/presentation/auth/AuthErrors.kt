@@ -1,16 +1,19 @@
 package com.example.matome.presentation.auth
 
+import androidx.annotation.StringRes
+import com.example.matome.R
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 
-fun Throwable.toUserMessage(): String = when (this) {
-    is FirebaseAuthWeakPasswordException -> "Use at least 6 characters."
-    is FirebaseAuthInvalidCredentialsException -> "Wrong email or password."
-    is FirebaseAuthInvalidUserException -> "Wrong email or password."
-    is FirebaseAuthUserCollisionException -> "This email already has an account."
-    is FirebaseNetworkException -> "No connection. Try again."
-    else -> "Something went wrong. Try again."
+@StringRes
+fun Throwable.toUserMessageRes(): Int = when (this) {
+    is FirebaseAuthWeakPasswordException -> R.string.auth_error_weak_password
+    is FirebaseAuthInvalidCredentialsException -> R.string.auth_error_wrong_credentials
+    is FirebaseAuthInvalidUserException -> R.string.auth_error_wrong_credentials
+    is FirebaseAuthUserCollisionException -> R.string.auth_error_email_used
+    is FirebaseNetworkException -> R.string.auth_error_network
+    else -> R.string.auth_error_generic
 }

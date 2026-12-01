@@ -17,16 +17,16 @@ class LoginViewModel(
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
-    fun onEmailChange(value: String) = _uiState.update { it.copy(email = value, error = null) }
+    fun onEmailChange(value: String) = _uiState.update { it.copy(email = value, errorRes = null) }
 
-    fun onPasswordChange(value: String) = _uiState.update { it.copy(password = value, error = null) }
+    fun onPasswordChange(value: String) = _uiState.update { it.copy(password = value, errorRes = null) }
 
-    fun onToggleMode() = _uiState.update { it.copy(isSignInMode = !it.isSignInMode, error = null) }
+    fun onToggleMode() = _uiState.update { it.copy(isSignInMode = !it.isSignInMode, errorRes = null) }
 
     fun onSubmit() {
         val state = _uiState.value
         if (!state.canSubmit) return
-        _uiState.update { it.copy(isLoading = true, error = null) }
+        _uiState.update { it.copy(isLoading = true, errorRes = null) }
 
         viewModelScope.launch {
             try {
@@ -37,7 +37,7 @@ class LoginViewModel(
                 }
                 _uiState.update { it.copy(isLoading = false, isSignedIn = true) }
             } catch (e: FirebaseException) {
-                _uiState.update { it.copy(isLoading = false, error = e.toUserMessage()) }
+                _uiState.update { it.copy(isLoading = false, errorRes = e.toUserMessageRes()) }
             }
         }
     }

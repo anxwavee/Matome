@@ -8,4 +8,19 @@
     <string name="profile_photo_error_permission_denied">Camera permission denied. If no dialog appears, Go to Settings -> Apps -> Matome -> Allow camera.</string>
     <string name="profile_photo_error_cancelled">No photo was taken. Tap Retry to try again.</string>
     <string name="profile_photo_error_no_camera">No camera app found on this device.</string>
+
+    <string name="tasks_add_hint">New task</string>
+    <string name="tasks_add">Add</string>
+    <string name="tasks_delete">Delete task</string>
+    <string name="tasks_error_permission">You don\'t have access to these tasks. Sign in again.</string>
+    <string name="tasks_error_network">No connection. Try again.</string>
+    <string name="tasks_error_generic">Something went wrong. Try again.</string>
+
+    <string name="auth_error_weak_password">Use at least 6 characters.</string>
+    <string name="auth_error_wrong_credentials">Wrong email or password.</string>
+    <string name="auth_error_email_used">This email already has an account.</string>
+    <string name="auth_error_network">No connection. Try again.</string>
+    <string name="auth_error_generic">Something went wrong. Try again.</string>
+
+    <string name="notification_channel_name">Matome notifications</string>
 </resources>

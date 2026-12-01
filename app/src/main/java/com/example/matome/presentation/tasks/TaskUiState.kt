@@ -1,6 +1,7 @@
 // P
 package com.example.matome.presentation.tasks
 
+import androidx.annotation.StringRes
 import com.example.matome.domain.model.Course
 import com.example.matome.domain.model.Task
 
@@ -19,5 +20,5 @@ sealed interface TasksUiState {
         val searchQuery: String = "",
         val selectedFilter: TaskFilter = TaskFilter.All,
     ) : TasksUiState
-    data class Error(val message: String) : TasksUiState
+    data class Error(@StringRes val messageRes: Int) : TasksUiState
 }

@@ -52,7 +52,7 @@ object SampleData {
 
     val tasks = listOf(
         Task(
-            1, 2, "Finish linear regression notebook",
+            "1", 2, "Finish linear regression notebook",
             "Complete the last two exercises and plot the loss curve.",
             deadline = "29.09", timeLeft = "3 h left", isUrgent = true, isDueToday = true
         ),
