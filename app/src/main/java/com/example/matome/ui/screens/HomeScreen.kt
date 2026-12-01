@@ -34,7 +34,7 @@ import com.example.matome.ui.theme.Spacing
 
 @Composable
 fun HomeScreen(
-    onTaskClick: (taskId: Int) -> Unit,
+    onTaskClick: (taskId: String) -> Unit,
     onCourseClick: (courseId: Int) -> Unit,
     onSeeAllClick: () -> Unit,
     onBottomNavClick: (route: String) -> Unit,

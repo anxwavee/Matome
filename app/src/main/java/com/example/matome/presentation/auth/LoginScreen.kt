@@ -1,5 +1,14 @@
 package com.example.matome.presentation.auth
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
+import com.example.matome.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -36,8 +45,21 @@ fun LoginRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val context = LocalContext.current
+    val notificationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { onSignedIn() }
+
     LaunchedEffect(state.isSignedIn) {
-        if (state.isSignedIn) onSignedIn()
+        if (!state.isSignedIn) return@LaunchedEffect
+        val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        if (needsPermission) {
+            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            onSignedIn()
+        }
     }
 
     LoginScreen(
@@ -112,9 +134,9 @@ fun LoginScreen(
                 )
             }
 
-            state.error?.let {
+            state.errorRes?.let {
                 Spacer(Modifier.height(8.dp))
-                Text(text = it, color = MaterialTheme.colorScheme.error)
+                Text(text = stringResource(it), color = MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -125,7 +147,7 @@ fun LoginScreen(
 private fun LoginScreenPreview() {
     MatomeTheme {
         LoginScreen(
-            state = LoginUiState(email = "student@kbtu.kz", error = "Wrong email or password."),
+            state = LoginUiState(email = "student@kbtu.kz", errorRes = R.string.auth_error_wrong_credentials),
             onEmailChange = {}, onPasswordChange = {}, onSubmit = {}, onToggleMode = {},
         )
     }

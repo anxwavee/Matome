@@ -38,7 +38,7 @@ private val CoverHeight = 140.dp
 fun CourseDetailScreen(
     courseId: Int,
     onBackClick: () -> Unit,
-    onTaskClick: (taskId: Int) -> Unit,
+    onTaskClick: (taskId: String) -> Unit,
     modifier: Modifier = Modifier,
     courses: List<Course> = SampleData.courses,
     tasks: List<Task> = SampleData.tasks,
@@ -73,7 +73,7 @@ fun CourseDetailScreen(
 private fun CourseDetailContent(
     course: Course,
     courseTasks: List<Task>,
-    onTaskClick: (taskId: Int) -> Unit,
+    onTaskClick: (taskId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(

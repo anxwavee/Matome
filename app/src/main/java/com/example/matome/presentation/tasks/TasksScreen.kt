@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -22,6 +24,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.ui.res.stringResource
+import com.example.matome.R
+import com.example.matome.domain.model.Task
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,7 +48,7 @@ import com.example.matome.ui.theme.Spacing
 
 @Composable
 fun TasksRoute(
-    onTaskClick: (taskId: Int) -> Unit,
+    onTaskClick: (taskId: String) -> Unit,
     onBackClick: () -> Unit,
     onBottomNavClick: (route: String) -> Unit,
     viewModel: TasksViewModel = koinViewModel(),
@@ -50,6 +60,8 @@ fun TasksRoute(
         onSearchChange = viewModel::onSearchChange,
         onFilterSelected = viewModel::onFilterSelected,
         onToggleCompleted = viewModel::onToggleCompleted,
+        onAddTask = viewModel::onAddTask,
+        onDeleteTask = viewModel::onDeleteTask,
         onRetry = viewModel::onRetry,
         onTaskClick = onTaskClick,
         onBackClick = onBackClick,
@@ -63,9 +75,11 @@ fun TasksScreen(
     uiState: TasksUiState,
     onSearchChange: (String) -> Unit,
     onFilterSelected: (TaskFilter) -> Unit,
-    onToggleCompleted: (taskId: Int) -> Unit,
+    onToggleCompleted: (Task) -> Unit,
+    onAddTask: (String) -> Unit,
+    onDeleteTask: (String) -> Unit,
     onRetry: () -> Unit,
-    onTaskClick: (taskId: Int) -> Unit,
+    onTaskClick: (taskId: String) -> Unit,
     onBackClick: () -> Unit,
     onBottomNavClick: (route: String) -> Unit,
     modifier: Modifier = Modifier,
@@ -93,7 +107,7 @@ fun TasksScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(state.message, color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(state.messageRes), color = MaterialTheme.colorScheme.error)
                     Button(onClick = onRetry, modifier = Modifier.padding(top = Spacing.s)) {
                         Text("Retry")
                     }
@@ -102,6 +116,30 @@ fun TasksScreen(
                 // 3. Success -> search, filters, list
                 // R2
                 is TasksUiState.Success -> {
+                    var newTitle by rememberSaveable { mutableStateOf("") }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OutlinedTextField(
+                            value = newTitle,
+                            onValueChange = { newTitle = it },
+                            label = { Text(stringResource(R.string.tasks_add_hint)) },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Button(
+                            onClick = {
+                                onAddTask(newTitle)
+                                newTitle = ""
+                            },
+                            enabled = newTitle.isNotBlank(),
+                            modifier = Modifier.padding(start = Spacing.s),
+                        ) {
+                            Text(stringResource(R.string.tasks_add))
+                        }
+                    }
+
                     OutlinedTextField(
                         value = state.searchQuery,
                         onValueChange = onSearchChange,
@@ -137,7 +175,7 @@ fun TasksScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(
                                         checked = task.isCompleted,
-                                        onCheckedChange = { onToggleCompleted(task.id) },
+                                        onCheckedChange = { onToggleCompleted(task) },
                                     )
                                     TaskCard(
                                         task = task,
@@ -145,6 +183,12 @@ fun TasksScreen(
                                         onClick = { onTaskClick(task.id) },
                                         modifier = Modifier.weight(1f),
                                     )
+                                    IconButton(onClick = { onDeleteTask(task.id) }) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Delete,
+                                            contentDescription = stringResource(R.string.tasks_delete),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -161,6 +205,7 @@ private fun PreviewTasks(state: TasksUiState) {
         TasksScreen(
             uiState = state,
             onSearchChange = {}, onFilterSelected = {}, onToggleCompleted = {}, onRetry = {},
+            onAddTask = {}, onDeleteTask = {},
             onTaskClick = {}, onBackClick = {}, onBottomNavClick = {},
         )
     }
@@ -185,5 +230,5 @@ private fun TasksEmptyPreview() = PreviewTasks(
 @Preview(showBackground = true, name = "Error")
 @Composable
 private fun TasksErrorPreview() = PreviewTasks(
-    TasksUiState.Error("No connection. Check your internet and try again.")
+    TasksUiState.Error(R.string.tasks_error_network)
 )

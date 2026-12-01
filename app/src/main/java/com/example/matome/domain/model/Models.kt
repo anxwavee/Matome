@@ -16,7 +16,7 @@ data class Course(
 )
 
 data class Task(
-    val id: Int,
+    val id: String,
     val courseId: Int,
     val title: String,
     val description: String,

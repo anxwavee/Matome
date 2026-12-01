@@ -50,7 +50,7 @@ private val CoverHeight = 120.dp
 
 @Composable
 fun TaskDetailScreen(
-    taskId: Int,
+    taskId: String,
     onBackClick: () -> Unit,
     onCourseClick: (courseId: Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -81,14 +81,6 @@ fun TaskDetailScreen(
     }
 }
 
-/**
- * Column (scrollable)
- * ├─ CourseCover
- * ├─ Text course name, Text title, "Urgent" Row
- * ├─ Text description
- * ├─ InfoRow × 4
- * └─ Button "Mark as done", OutlinedButton "Open course"
- */
 @Composable
 private fun TaskDetailContent(
     task: Task,
@@ -96,8 +88,6 @@ private fun TaskDetailContent(
     onCourseClick: (courseId: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // State that lives only while this screen is open.
-    // Saving it for real comes in phase 2 (Room).
     var isDone by remember { mutableStateOf(task.isCompleted) }
 
     Column(
@@ -185,7 +175,7 @@ private fun TaskDetailContent(
 @Composable
 private fun TaskDetailScreenPreview() {
     MatomeTheme {
-        TaskDetailScreen(taskId = 1, onBackClick = {}, onCourseClick = {})
+        TaskDetailScreen(taskId = "1", onBackClick = {}, onCourseClick = {})
     }
 }
 
@@ -193,6 +183,6 @@ private fun TaskDetailScreenPreview() {
 @Composable
 private fun TaskDetailScreenNotFoundPreview() {
     MatomeTheme {
-        TaskDetailScreen(taskId = 999, onBackClick = {}, onCourseClick = {})
+        TaskDetailScreen(taskId = "999", onBackClick = {}, onCourseClick = {})
     }
 }

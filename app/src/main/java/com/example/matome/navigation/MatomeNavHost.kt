@@ -16,6 +16,7 @@ import com.example.matome.ui.screens.HomeScreen
 import com.example.matome.ui.screens.SettingsScreen
 import com.example.matome.ui.screens.TaskDetailScreen
 import com.example.matome.presentation.tasks.TasksRoute
+import com.example.matome.ui.components.TrackScreen
 
 object Routes {
     const val HOME = "home"
@@ -25,7 +26,7 @@ object Routes {
     const val COURSE_DETAIL = "course/{courseId}"
     const val LOGIN = "login"
 
-    fun taskDetail(taskId: Int) = "task/$taskId"
+    fun taskDetail(taskId: String) = "task/$taskId"
     fun courseDetail(courseId: Int) = "course/$courseId"
 }
 
@@ -41,6 +42,7 @@ fun MatomeNavHost(
     NavHost(navController = navController, startDestination = startDestination) {
 
         composable(Routes.LOGIN) {
+            TrackScreen("login")
             LoginRoute(
                 onSignedIn = {
                     navController.navigate(Routes.HOME) {
@@ -51,6 +53,7 @@ fun MatomeNavHost(
         }
 
         composable(Routes.HOME) {
+            TrackScreen("home")
             HomeScreen(
                 onTaskClick = { taskId -> navController.navigate(Routes.taskDetail(taskId)) },
                 onCourseClick = { courseId -> navController.navigate(Routes.courseDetail(courseId)) },
@@ -60,6 +63,7 @@ fun MatomeNavHost(
         }
 
         composable(Routes.TASKS) {
+            TrackScreen("tasks")
             TasksRoute(
                 onTaskClick = { taskId -> navController.navigate(Routes.taskDetail(taskId)) },
                 onBackClick = { navController.popBackStack() },
@@ -68,12 +72,12 @@ fun MatomeNavHost(
         }
 
         composable(Routes.SETTINGS) {
+            TrackScreen("settings")
             SettingsScreen(
                 onBackClick = { navController.popBackStack() },
                 onBottomNavClick = { route -> navController.navigateToSection(route) },
                 onSignOut = {
                     navController.navigate(Routes.LOGIN) {
-                        // wipe the whole back stack so Back can't return to Settings/Home
                         popUpTo(navController.graph.id) { inclusive = true }
                         launchSingleTop = true
                     }
@@ -83,9 +87,9 @@ fun MatomeNavHost(
 
         composable(
             route = Routes.TASK_DETAIL,
-            arguments = listOf(navArgument("taskId") { type = NavType.IntType }),
+            arguments = listOf(navArgument("taskId") { type = NavType.StringType }),
         ) { backStackEntry ->
-            val taskId = backStackEntry.arguments?.getInt("taskId") ?: -1
+            val taskId = backStackEntry.arguments?.getString("taskId") ?: ""
             TaskDetailScreen(
                 taskId = taskId,
                 onBackClick = { navController.popBackStack() },
