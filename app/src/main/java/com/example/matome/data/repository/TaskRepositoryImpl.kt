@@ -10,7 +10,7 @@ import com.example.matome.domain.model.CourseColor
 import com.example.matome.domain.model.Task
 import com.example.matome.domain.repository.TaskRepository
 
-// R4 task repository implementaion
+// R4 task repository implementation
 class TaskRepositoryImpl(
     private val api: MatomeApi,
 ) : TaskRepository {

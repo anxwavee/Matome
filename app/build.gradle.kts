@@ -1,6 +1,9 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -57,4 +60,34 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
+    implementation(libs.okhttp.logging)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.messaging)
+    implementation(libs.firebase.analytics)
+    implementation(libs.kotlinx.coroutines.play.services)
+}
+
+val sdkDir: String? = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) {
+        f.inputStream().use { stream ->
+            load(stream)
+        }
+    }
+}.getProperty("sdk.dir")
+val adbPath = sdkDir?.let { "$it/platform-tools/adb" }
+
+if (adbPath != null && file(adbPath).exists()) {
+    val adbReverse by tasks.registering(Exec::class) {
+        commandLine(adbPath, "reverse", "tcp:3000", "tcp:3000")
+        isIgnoreExitValue = true
+    }
+    tasks.named("preBuild") { dependsOn(adbReverse) }
 }

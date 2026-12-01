@@ -26,7 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.androidx.compose.koinViewModel
 import com.example.matome.data.SampleData
 import com.example.matome.navigation.Routes
 import com.example.matome.ui.components.EmptyState
@@ -41,7 +41,7 @@ fun TasksRoute(
     onTaskClick: (taskId: Int) -> Unit,
     onBackClick: () -> Unit,
     onBottomNavClick: (route: String) -> Unit,
-    viewModel: TasksViewModel = viewModel(),
+    viewModel: TasksViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

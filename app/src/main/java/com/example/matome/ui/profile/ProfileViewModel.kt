@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import com.example.matome.R
+import com.example.matome.domain.repository.AuthRepository
 
 data class ProfilePhotoUiState(
     val photo: Bitmap? = null,
@@ -15,7 +16,13 @@ data class ProfilePhotoUiState(
     @StringRes val errorRes: Int? = null,
 )
 
-class ProfileViewModel : ViewModel() {
+class ProfileViewModel(
+    private val authRepository: AuthRepository,
+) : ViewModel() {
+
+    val currentEmail: String? get() = authRepository.currentEmail
+
+    fun onSignOut() = authRepository.signOut()
 
     private val _uiState = MutableStateFlow(ProfilePhotoUiState())
     val uiState: StateFlow<ProfilePhotoUiState> = _uiState.asStateFlow()

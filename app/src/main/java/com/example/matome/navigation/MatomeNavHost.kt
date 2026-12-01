@@ -1,12 +1,16 @@
 package com.example.matome.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.matome.domain.repository.AuthRepository
+import com.example.matome.presentation.auth.LoginRoute
+import org.koin.compose.koinInject
 import com.example.matome.ui.screens.CourseDetailScreen
 import com.example.matome.ui.screens.HomeScreen
 import com.example.matome.ui.screens.SettingsScreen
@@ -19,6 +23,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val TASK_DETAIL = "task/{taskId}"
     const val COURSE_DETAIL = "course/{courseId}"
+    const val LOGIN = "login"
 
     fun taskDetail(taskId: Int) = "task/$taskId"
     fun courseDetail(courseId: Int) = "course/$courseId"
@@ -28,7 +33,22 @@ object Routes {
 fun MatomeNavHost(
     navController: NavHostController = rememberNavController(),
 ) {
-    NavHost(navController = navController, startDestination = Routes.HOME) {
+    val authRepository: AuthRepository = koinInject()
+    val startDestination = remember {
+        if (authRepository.currentUserId != null) Routes.HOME else Routes.LOGIN
+    }
+
+    NavHost(navController = navController, startDestination = startDestination) {
+
+        composable(Routes.LOGIN) {
+            LoginRoute(
+                onSignedIn = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.LOGIN) { inclusive = true }
+                    }
+                }
+            )
+        }
 
         composable(Routes.HOME) {
             HomeScreen(
@@ -51,6 +71,13 @@ fun MatomeNavHost(
             SettingsScreen(
                 onBackClick = { navController.popBackStack() },
                 onBottomNavClick = { route -> navController.navigateToSection(route) },
+                onSignOut = {
+                    navController.navigate(Routes.LOGIN) {
+                        // wipe the whole back stack so Back can't return to Settings/Home
+                        popUpTo(navController.graph.id) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
             )
         }
 
@@ -58,7 +85,6 @@ fun MatomeNavHost(
             route = Routes.TASK_DETAIL,
             arguments = listOf(navArgument("taskId") { type = NavType.IntType }),
         ) { backStackEntry ->
-            // Read the id out of the route "task/5" -> 5
             val taskId = backStackEntry.arguments?.getInt("taskId") ?: -1
             TaskDetailScreen(
                 taskId = taskId,

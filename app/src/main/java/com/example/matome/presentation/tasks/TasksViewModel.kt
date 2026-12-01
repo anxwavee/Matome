@@ -4,8 +4,6 @@ package com.example.matome.presentation.tasks
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.matome.data.remote.RetrofitClient
-import com.example.matome.data.repository.TaskRepositoryImpl
 import com.example.matome.domain.model.Course
 import com.example.matome.domain.model.Task
 import com.example.matome.domain.repository.TaskRepository
@@ -17,7 +15,7 @@ import retrofit2.HttpException
 import java.io.IOException
 
 class TasksViewModel(
-    private val repository: TaskRepository = TaskRepositoryImpl(RetrofitClient.api),
+    private val repository: TaskRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<TasksUiState>(TasksUiState.Loading)

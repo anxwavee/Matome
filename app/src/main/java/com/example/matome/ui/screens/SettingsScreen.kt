@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import com.example.matome.R
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.androidx.compose.koinViewModel
 import com.example.matome.ui.profile.ProfileViewModel
 
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +56,7 @@ import com.example.matome.ui.components.MatomeTopBar
 import com.example.matome.ui.components.SectionHeader
 import com.example.matome.ui.theme.MatomeTheme
 import com.example.matome.ui.theme.Spacing
+import androidx.compose.material3.OutlinedButton
 
 private val AvatarSize = 64.dp
 
@@ -64,8 +65,9 @@ fun SettingsScreen(
     onBackClick: () -> Unit,
     onBottomNavClick: (route: String) -> Unit,
     modifier: Modifier = Modifier,
+    onSignOut: () -> Unit = {},
     userName: String = SampleData.USER_NAME,
-    profileViewModel: ProfileViewModel = viewModel(),
+    profileViewModel: ProfileViewModel = koinViewModel(),
 ) {
     val context = LocalContext.current
     val photoState by profileViewModel.uiState.collectAsStateWithLifecycle()
@@ -182,6 +184,23 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            SectionHeader(title = "Account")
+            val email = profileViewModel.currentEmail
+            Text(
+                text = email?.let { "Signed in as $it" } ?: "Not signed in",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(
+                onClick = {
+                    profileViewModel.onSignOut()
+                    onSignOut()
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Sign out", color = MaterialTheme.colorScheme.error)
+            }
 
             SectionHeader(title = "About")
             Text(
