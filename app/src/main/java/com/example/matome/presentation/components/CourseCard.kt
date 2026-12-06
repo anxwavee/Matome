@@ -1,5 +1,6 @@
-package com.example.matome.ui.components
+package com.example.matome.presentation.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,28 +24,41 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.matome.R
 import com.example.matome.domain.model.Course
-import com.example.matome.data.SampleData
-import com.example.matome.ui.theme.MatomeTheme
-import com.example.matome.ui.theme.Spacing
-import com.example.matome.ui.theme.accent
-import com.example.matome.ui.theme.container
-import com.example.matome.ui.theme.onAccent
-import com.example.matome.ui.theme.onContainer
+import com.example.matome.presentation.PreviewData
+import com.example.matome.presentation.theme.MatomeTheme
+import com.example.matome.presentation.theme.Spacing
+import com.example.matome.presentation.theme.accent
+import com.example.matome.presentation.theme.container
+import com.example.matome.presentation.theme.onAccent
+import com.example.matome.presentation.theme.onContainer
 import kotlin.math.roundToInt
 
 private val CourseCardWidth = 200.dp
 private val CoverHeight = 80.dp
 private val CoverIconSize = 40.dp
 
+@DrawableRes
+fun coverRes(cover: String): Int = when (cover) {
+    "cover_android" -> R.drawable.cover_android
+    "cover_ml" -> R.drawable.cover_ml
+    "cover_algorithms" -> R.drawable.cover_algorithms
+    else -> R.drawable.cover_databases
+}
+
+fun Course.infoLine(): String = listOf(teacher, room).filter { it.isNotBlank() }.joinToString(" · ")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CourseCard(
     course: Course,
+    progress: Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -77,18 +91,18 @@ fun CourseCard(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
                 LinearProgressIndicator(
-                    progress = { course.progress },
+                    progress = { progress },
                     modifier = Modifier.weight(1f),
                     color = course.color.accent(),
                     trackColor = MaterialTheme.colorScheme.surface,
                 )
                 Text(
-                    text = "${(course.progress * 100).roundToInt()}%",
+                    text = stringResource(R.string.percent, (progress * 100).roundToInt()),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
             Text(
-                text = "${course.teacher} · ${course.room}",
+                text = course.infoLine(),
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -97,10 +111,6 @@ fun CourseCard(
     }
 }
 
-/**
- * The course illustration: an Image from res/drawable on the course color.
- * Used on the course card and at the top of the Course and Task screens.
- */
 @Composable
 fun CourseCover(
     course: Course,
@@ -112,8 +122,8 @@ fun CourseCover(
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            painter = painterResource(id = course.coverRes),
-            contentDescription = "Cover illustration for ${course.name}",
+            painter = painterResource(id = coverRes(course.cover)),
+            contentDescription = null,
             modifier = Modifier.size(iconSize),
             colorFilter = ColorFilter.tint(course.color.onAccent()),
         )
@@ -129,22 +139,9 @@ private fun CourseCardPreview() {
                 modifier = Modifier.padding(Spacing.m),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
-                CourseCard(course = SampleData.courses[0], onClick = {})
-                CourseCard(course = SampleData.courses[2], onClick = {})
+                CourseCard(course = PreviewData.courses[0], progress = 0.6f, onClick = {})
+                CourseCard(course = PreviewData.courses[2], progress = 0.2f, onClick = {})
             }
         }
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun CourseCoverPreview() {
-    MatomeTheme {
-        CourseCover(
-            course = SampleData.courses[1],
-            modifier = Modifier
-                .width(CourseCardWidth)
-                .height(CoverHeight),
-        )
     }
 }

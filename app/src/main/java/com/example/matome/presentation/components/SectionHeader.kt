@@ -1,4 +1,4 @@
-package com.example.matome.ui.components
+package com.example.matome.presentation.components
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.example.matome.ui.theme.MatomeTheme
+import com.example.matome.presentation.theme.MatomeTheme
 
 @Composable
 fun SectionHeader(
@@ -44,7 +44,7 @@ fun SectionHeader(
 private fun SectionHeaderPreview() {
     MatomeTheme {
         Surface {
-            SectionHeader(title = "Today's tasks", actionLabel = "See all")
+            SectionHeader(title = "Today", actionLabel = "See all")
         }
     }
 }

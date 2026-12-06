@@ -1,4 +1,4 @@
-package com.example.matome.ui.components
+package com.example.matome.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -18,8 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.example.matome.ui.theme.MatomeTheme
-import com.example.matome.ui.theme.Spacing
+import com.example.matome.presentation.theme.MatomeTheme
+import com.example.matome.presentation.theme.Spacing
 
 @Composable
 fun InfoRow(
@@ -35,7 +34,7 @@ fun InfoRow(
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = null, // the label next to it already explains it
+            contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
         )
         Column {
@@ -57,13 +56,9 @@ fun InfoRow(
 private fun InfoRowPreview() {
     MatomeTheme {
         Surface {
-            Column(
-                modifier = Modifier.padding(Spacing.m),
-                verticalArrangement = Arrangement.spacedBy(Spacing.m),
-            ) {
-                InfoRow(icon = Icons.Filled.DateRange, label = "Deadline", value = "29.09")
-                InfoRow(icon = Icons.Filled.Person, label = "Teacher", value = "A. Serikbayev")
-                InfoRow(icon = Icons.Filled.LocationOn, label = "Room", value = "Room 402")
+            Column(modifier = Modifier.padding(Spacing.m)) {
+                InfoRow(icon = Icons.Filled.DateRange, label = "Deadline", value = "12 Dec 2026")
+                InfoRow(icon = Icons.Filled.Person, label = "Teacher", value = "M. Taskynbayeva")
             }
         }
     }

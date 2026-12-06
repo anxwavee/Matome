@@ -1,4 +1,4 @@
-package com.example.matome.ui.theme
+package com.example.matome.presentation.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.FontWeight

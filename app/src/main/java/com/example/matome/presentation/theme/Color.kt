@@ -1,4 +1,4 @@
-package com.example.matome.ui.theme
+package com.example.matome.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 

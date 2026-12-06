@@ -1,4 +1,4 @@
-package com.example.matome.ui.components
+package com.example.matome.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,14 +17,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.example.matome.data.SampleData
-import com.example.matome.ui.theme.MatomeTheme
-import com.example.matome.ui.theme.Spacing
+import com.example.matome.R
+import com.example.matome.presentation.PreviewData
+import com.example.matome.presentation.theme.MatomeTheme
+import com.example.matome.presentation.theme.Spacing
 
 private val CellSize = 16.dp
-private val DayLabels = listOf("Mon", "", "Wed", "", "Fri", "", "")
 
 @Composable
 fun ActivityHeatmap(
@@ -33,6 +35,10 @@ fun ActivityHeatmap(
 ) {
     val weeks = dailyCounts.chunked(7)
     val activeDays = dailyCounts.count { it > 0 }
+    val dayLabels = listOf(
+        stringResource(R.string.day_mon), "", stringResource(R.string.day_wed), "",
+        stringResource(R.string.day_fri), "", "",
+    )
 
     Card(modifier = modifier.fillMaxWidth()) {
         Column(
@@ -40,13 +46,13 @@ fun ActivityHeatmap(
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
             Text(
-                text = "$activeDays active days in the last ${weeks.size} weeks",
+                text = pluralStringResource(R.plurals.activity_summary, activeDays, activeDays, weeks.size),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    DayLabels.forEach { label ->
+                    dayLabels.forEach { label ->
                         Box(
                             modifier = Modifier.height(CellSize),
                             contentAlignment = Alignment.CenterStart,
@@ -70,13 +76,13 @@ fun ActivityHeatmap(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
                 Text(
-                    text = "Less",
+                    text = stringResource(R.string.activity_less),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 (0..4).forEach { level -> HeatCell(count = level) }
                 Text(
-                    text = "More",
+                    text = stringResource(R.string.activity_more),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -94,7 +100,6 @@ private fun HeatCell(count: Int) {
     )
 }
 
-/** Same theme green, just more or less see-through. No new color values. */
 @Composable
 private fun heatColor(count: Int): Color {
     val colors = MaterialTheme.colorScheme
@@ -113,7 +118,7 @@ private fun ActivityHeatmapPreview() {
     MatomeTheme {
         Surface {
             ActivityHeatmap(
-                dailyCounts = SampleData.activity,
+                dailyCounts = PreviewData.activity,
                 modifier = Modifier.padding(Spacing.m),
             )
         }

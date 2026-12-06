@@ -1,4 +1,4 @@
-package com.example.matome.ui.components
+package com.example.matome.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -11,28 +11,30 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.example.matome.R
 import com.example.matome.domain.model.Course
-import com.example.matome.data.SampleData
 import com.example.matome.domain.model.Task
-import com.example.matome.ui.theme.MatomeTheme
-import com.example.matome.ui.theme.Spacing
-import com.example.matome.ui.theme.accent
+import com.example.matome.domain.model.isUrgent
+import com.example.matome.presentation.PreviewData
+import com.example.matome.presentation.theme.MatomeTheme
+import com.example.matome.presentation.theme.Spacing
+import com.example.matome.presentation.theme.accent
 
 private val CourseBarWidth = 6.dp
 
@@ -42,12 +44,17 @@ fun TaskCard(
     task: Task,
     course: Course?,
     onClick: () -> Unit,
+    onToggleCompleted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val courseColor = course?.color?.accent() ?: MaterialTheme.colorScheme.outline
+    val checkboxLabel = stringResource(R.string.task_mark_done)
 
     Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Box(
                 modifier = Modifier
                     .width(CourseBarWidth)
@@ -61,7 +68,7 @@ fun TaskCard(
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
                 Text(
-                    text = course?.name ?: "No course",
+                    text = course?.name ?: stringResource(R.string.task_no_course),
                     style = MaterialTheme.typography.labelMedium,
                     color = courseColor,
                     maxLines = 1,
@@ -70,24 +77,21 @@ fun TaskCard(
                 Text(
                     text = task.title,
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null,
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "Deadline: ${task.deadline}",
+                        text = dueDateText(task),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        text = task.timeLeft,
+                        text = timeLeftText(task),
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (task.isUrgent && !task.isCompleted) {
+                        color = if (task.isUrgent()) {
                             MaterialTheme.colorScheme.error
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -95,21 +99,13 @@ fun TaskCard(
                     )
                 }
             }
-            val iconModifier = Modifier.padding(top = Spacing.m, end = Spacing.m)
-            when {
-                task.isCompleted -> Icon(
-                    imageVector = Icons.Filled.CheckCircle,
-                    contentDescription = "Completed",
-                    tint = MaterialTheme.colorScheme.secondary,
-                    modifier = iconModifier,
-                )
-                task.isUrgent -> Icon(
-                    imageVector = Icons.Filled.Warning,
-                    contentDescription = "Urgent",
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = iconModifier,
-                )
-            }
+            Checkbox(
+                checked = task.isCompleted,
+                onCheckedChange = { onToggleCompleted() },
+                modifier = Modifier
+                    .padding(end = Spacing.xs)
+                    .semantics { contentDescription = checkboxLabel },
+            )
         }
     }
 }
@@ -123,9 +119,14 @@ private fun TaskCardPreview() {
                 modifier = Modifier.padding(Spacing.m),
                 verticalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
-                TaskCard(task = SampleData.tasks[0], course = SampleData.courses[1], onClick = {})
-                TaskCard(task = SampleData.tasks[4], course = SampleData.courses[1], onClick = {})
-                TaskCard(task = SampleData.tasks[11], course = SampleData.courses[2], onClick = {})
+                PreviewData.tasks.forEach { task ->
+                    TaskCard(
+                        task = task,
+                        course = PreviewData.courses.find { it.id == task.courseId },
+                        onClick = {},
+                        onToggleCompleted = {},
+                    )
+                }
             }
         }
     }

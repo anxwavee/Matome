@@ -1,9 +1,8 @@
-package com.example.matome.ui.components
+package com.example.matome.presentation.components
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -11,9 +10,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.example.matome.ui.theme.MatomeTheme
+import com.example.matome.R
+import com.example.matome.presentation.theme.MatomeTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,7 +34,7 @@ fun MatomeTopBar(
                 IconButton(onClick = onBackClick) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                     )
                 }
             }
@@ -47,20 +48,5 @@ fun MatomeTopBar(
 private fun MatomeTopBarPreview() {
     MatomeTheme {
         MatomeTopBar(title = "Task details", onBackClick = {})
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun MatomeTopBarWithActionPreview() {
-    MatomeTheme {
-        MatomeTopBar(
-            title = "Welcome, Student",
-            actions = {
-                IconButton(onClick = {}) {
-                    Icon(imageVector = Icons.Filled.Notifications, contentDescription = "Notifications")
-                }
-            },
-        )
     }
 }

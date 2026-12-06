@@ -5,8 +5,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.matome.navigation.MatomeNavHost
-import com.example.matome.ui.theme.MatomeTheme
+import com.example.matome.presentation.MatomeRoot
 
 private const val TAG = "MainActivity"
 
@@ -16,15 +15,13 @@ class MainActivity : ComponentActivity() {
         Log.d(TAG, "onCreate")
         enableEdgeToEdge()
         setContent {
-            MatomeTheme {
-                MatomeNavHost()
-            }
+            MatomeRoot()
         }
     }
 
-    override fun onStart()   { super.onStart();   Log.d(TAG, "onStart") }
-    override fun onResume()  { super.onResume();  Log.d(TAG, "onResume") }
-    override fun onPause()   { super.onPause();   Log.d(TAG, "onPause") }
-    override fun onStop()    { super.onStop();    Log.d(TAG, "onStop") }
+    override fun onStart() { super.onStart(); Log.d(TAG, "onStart") }
+    override fun onResume() { super.onResume(); Log.d(TAG, "onResume") }
+    override fun onPause() { super.onPause(); Log.d(TAG, "onPause") }
+    override fun onStop() { super.onStop(); Log.d(TAG, "onStop") }
     override fun onDestroy() { super.onDestroy(); Log.d(TAG, "onDestroy") }
 }
