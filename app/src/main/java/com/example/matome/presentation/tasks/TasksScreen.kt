@@ -1,7 +1,6 @@
 package com.example.matome.presentation.tasks
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,186 +10,202 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.ui.res.stringResource
-import com.example.matome.R
-import com.example.matome.domain.model.Task
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.matome.R
+import com.example.matome.domain.model.Task
+import com.example.matome.domain.model.TaskFilter
+import com.example.matome.presentation.PreviewData
+import com.example.matome.presentation.components.EmptyState
+import com.example.matome.presentation.components.ErrorState
+import com.example.matome.presentation.components.LoadingState
+import com.example.matome.presentation.components.MatomeBottomBar
+import com.example.matome.presentation.components.MatomeTopBar
+import com.example.matome.presentation.components.TaskCard
+import com.example.matome.presentation.navigation.Routes
+import com.example.matome.presentation.theme.MatomeTheme
+import com.example.matome.presentation.theme.Spacing
 import org.koin.androidx.compose.koinViewModel
-import com.example.matome.data.SampleData
-import com.example.matome.navigation.Routes
-import com.example.matome.ui.components.EmptyState
-import com.example.matome.ui.components.MatomeBottomBar
-import com.example.matome.ui.components.MatomeTopBar
-import com.example.matome.ui.components.TaskCard
-import com.example.matome.ui.theme.MatomeTheme
-import com.example.matome.ui.theme.Spacing
 
 @Composable
 fun TasksRoute(
     onTaskClick: (taskId: String) -> Unit,
-    onBackClick: () -> Unit,
+    onAddTask: () -> Unit,
     onBottomNavClick: (route: String) -> Unit,
     viewModel: TasksViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val deletedMessage = stringResource(R.string.task_deleted)
+    val undoLabel = stringResource(R.string.action_undo)
+
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is TasksEvent.TaskDeleted -> {
+                    val result = snackbarHostState.showSnackbar(
+                        message = deletedMessage,
+                        actionLabel = undoLabel,
+                        duration = SnackbarDuration.Short,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        viewModel.onUndoDelete(event.task)
+                    }
+                }
+            }
+        }
+    }
 
     TasksScreen(
         uiState = uiState,
+        snackbarHostState = snackbarHostState,
         onSearchChange = viewModel::onSearchChange,
         onFilterSelected = viewModel::onFilterSelected,
         onToggleCompleted = viewModel::onToggleCompleted,
-        onAddTask = viewModel::onAddTask,
         onDeleteTask = viewModel::onDeleteTask,
         onRetry = viewModel::onRetry,
         onTaskClick = onTaskClick,
-        onBackClick = onBackClick,
+        onAddTask = onAddTask,
         onBottomNavClick = onBottomNavClick,
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TasksScreen(
     uiState: TasksUiState,
+    snackbarHostState: SnackbarHostState,
     onSearchChange: (String) -> Unit,
     onFilterSelected: (TaskFilter) -> Unit,
     onToggleCompleted: (Task) -> Unit,
-    onAddTask: (String) -> Unit,
-    onDeleteTask: (String) -> Unit,
+    onDeleteTask: (Task) -> Unit,
     onRetry: () -> Unit,
     onTaskClick: (taskId: String) -> Unit,
-    onBackClick: () -> Unit,
+    onAddTask: () -> Unit,
     onBottomNavClick: (route: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { MatomeTopBar(title = "All tasks", onBackClick = onBackClick) },
+        topBar = { MatomeTopBar(title = stringResource(R.string.tasks_title)) },
         bottomBar = { MatomeBottomBar(currentRoute = Routes.TASKS, onItemClick = onBottomNavClick) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddTask) {
+                Icon(imageVector = Icons.Filled.Add, contentDescription = stringResource(R.string.task_add))
+            }
+        },
     ) { innerPadding ->
-        Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+        val contentModifier = Modifier.padding(innerPadding)
+        when (uiState) {
+            is TasksUiState.Loading -> LoadingState(modifier = contentModifier)
+            is TasksUiState.Error -> ErrorState(
+                messageRes = uiState.messageRes,
+                onRetry = onRetry,
+                modifier = contentModifier,
+            )
+            is TasksUiState.Success -> TasksContent(
+                state = uiState,
+                onSearchChange = onSearchChange,
+                onFilterSelected = onFilterSelected,
+                onToggleCompleted = onToggleCompleted,
+                onDeleteTask = onDeleteTask,
+                onTaskClick = onTaskClick,
+                modifier = contentModifier,
+            )
+        }
+    }
+}
 
-            when (val state = uiState) {
+@Composable
+private fun TasksContent(
+    state: TasksUiState.Success,
+    onSearchChange: (String) -> Unit,
+    onFilterSelected: (TaskFilter) -> Unit,
+    onToggleCompleted: (Task) -> Unit,
+    onDeleteTask: (Task) -> Unit,
+    onTaskClick: (taskId: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        OutlinedTextField(
+            value = state.searchQuery,
+            onValueChange = onSearchChange,
+            label = { Text(stringResource(R.string.tasks_search)) },
+            leadingIcon = { Icon(imageVector = Icons.Filled.Search, contentDescription = null) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.m),
+        )
 
-//                 1. Loading -> spinner
-                is TasksUiState.Loading -> Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator()
-                }
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = Spacing.m, vertical = Spacing.s),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
+            items(TaskFilter.entries, key = { it.name }) { filter ->
+                FilterChip(
+                    selected = filter == state.selectedFilter,
+                    onClick = { onFilterSelected(filter) },
+                    label = { Text(stringResource(filter.labelRes())) },
+                )
+            }
+        }
 
-                // 2. Error -> message + Retry button
-                is TasksUiState.Error -> Column(
-                    modifier = Modifier.fillMaxSize().padding(Spacing.m),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Text(stringResource(state.messageRes), color = MaterialTheme.colorScheme.error)
-                    Button(onClick = onRetry, modifier = Modifier.padding(top = Spacing.s)) {
-                        Text("Retry")
-                    }
-                }
-
-                // 3. Success -> search, filters, list
-                // R2
-                is TasksUiState.Success -> {
-                    var newTitle by rememberSaveable { mutableStateOf("") }
+        when {
+            !state.hasAnyTasks -> EmptyState(
+                title = stringResource(R.string.tasks_empty_title),
+                message = stringResource(R.string.tasks_empty_message),
+            )
+            state.tasks.isEmpty() -> EmptyState(
+                title = stringResource(R.string.tasks_no_match_title),
+                message = stringResource(R.string.tasks_no_match_message),
+            )
+            else -> LazyColumn(
+                contentPadding = PaddingValues(start = Spacing.m, end = Spacing.m, bottom = Spacing.fabClearance),
+                verticalArrangement = Arrangement.spacedBy(Spacing.s),
+            ) {
+                items(state.tasks, key = { it.id }) { task ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
                         verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.animateItem(),
                     ) {
-                        OutlinedTextField(
-                            value = newTitle,
-                            onValueChange = { newTitle = it },
-                            label = { Text(stringResource(R.string.tasks_add_hint)) },
-                            singleLine = true,
+                        TaskCard(
+                            task = task,
+                            course = state.courses.find { it.id == task.courseId },
+                            onClick = { onTaskClick(task.id) },
+                            onToggleCompleted = { onToggleCompleted(task) },
                             modifier = Modifier.weight(1f),
                         )
-                        Button(
-                            onClick = {
-                                onAddTask(newTitle)
-                                newTitle = ""
-                            },
-                            enabled = newTitle.isNotBlank(),
-                            modifier = Modifier.padding(start = Spacing.s),
-                        ) {
-                            Text(stringResource(R.string.tasks_add))
-                        }
-                    }
-
-                    OutlinedTextField(
-                        value = state.searchQuery,
-                        onValueChange = onSearchChange,
-                        label = { Text("Search tasks") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
-                    )
-
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = Spacing.m, vertical = Spacing.s),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-                    ) {
-                        items(TaskFilter.entries) { filter ->
-                            FilterChip(
-                                selected = filter == state.selectedFilter,
-                                onClick = { onFilterSelected(filter) },
-                                label = { Text(filter.label) },
+                        IconButton(onClick = { onDeleteTask(task) }) {
+                            Icon(
+                                imageVector = Icons.Filled.Delete,
+                                contentDescription = stringResource(R.string.task_delete),
                             )
-                        }
-                    }
-
-                    if (state.tasks.isEmpty()) {
-                        EmptyState(
-                            title = "No tasks here",
-                            message = "Nothing matches your search or the \"${state.selectedFilter.label}\" filter.",
-                        )
-                    } else {
-                        LazyColumn(
-                            contentPadding = PaddingValues(Spacing.m),
-                            verticalArrangement = Arrangement.spacedBy(Spacing.s),
-                        ) {
-                            items(state.tasks, key = { it.id }) { task ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Checkbox(
-                                        checked = task.isCompleted,
-                                        onCheckedChange = { onToggleCompleted(task) },
-                                    )
-                                    TaskCard(
-                                        task = task,
-                                        course = state.courses.find { it.id == task.courseId },
-                                        onClick = { onTaskClick(task.id) },
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    IconButton(onClick = { onDeleteTask(task.id) }) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Delete,
-                                            contentDescription = stringResource(R.string.tasks_delete),
-                                        )
-                                    }
-                                }
-                            }
                         }
                     }
                 }
@@ -200,35 +215,41 @@ fun TasksScreen(
 }
 
 @Composable
-private fun PreviewTasks(state: TasksUiState) {
+private fun TasksPreview(state: TasksUiState) {
     MatomeTheme {
         TasksScreen(
             uiState = state,
-            onSearchChange = {}, onFilterSelected = {}, onToggleCompleted = {}, onRetry = {},
-            onAddTask = {}, onDeleteTask = {},
-            onTaskClick = {}, onBackClick = {}, onBottomNavClick = {},
+            snackbarHostState = remember { SnackbarHostState() },
+            onSearchChange = {}, onFilterSelected = {}, onToggleCompleted = {}, onDeleteTask = {},
+            onRetry = {}, onTaskClick = {}, onAddTask = {}, onBottomNavClick = {},
         )
     }
 }
 
-@Preview(showBackground = true, name = "Loading")
+@PreviewLightDark
 @Composable
-private fun TasksLoadingPreview() = PreviewTasks(TasksUiState.Loading)
-
-@Preview(showBackground = true, name = "Content")
-@Composable
-private fun TasksContentPreview() = PreviewTasks(
-    TasksUiState.Success(tasks = SampleData.tasks, courses = SampleData.courses)
+private fun TasksContentPreview() = TasksPreview(
+    TasksUiState.Success(
+        tasks = PreviewData.tasks,
+        courses = PreviewData.courses,
+        searchQuery = "",
+        selectedFilter = TaskFilter.All,
+        hasAnyTasks = true,
+    )
 )
 
-@Preview(showBackground = true, name = "Empty")
+@PreviewLightDark
 @Composable
-private fun TasksEmptyPreview() = PreviewTasks(
-    TasksUiState.Success(tasks = emptyList(), courses = SampleData.courses, searchQuery = "xyz")
+private fun TasksEmptyPreview() = TasksPreview(
+    TasksUiState.Success(
+        tasks = emptyList(),
+        courses = PreviewData.courses,
+        searchQuery = "xyz",
+        selectedFilter = TaskFilter.All,
+        hasAnyTasks = true,
+    )
 )
 
-@Preview(showBackground = true, name = "Error")
+@PreviewLightDark
 @Composable
-private fun TasksErrorPreview() = PreviewTasks(
-    TasksUiState.Error(R.string.tasks_error_network)
-)
+private fun TasksErrorPreview() = TasksPreview(TasksUiState.Error(R.string.error_network))
