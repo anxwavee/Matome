@@ -18,9 +18,9 @@ what is coming this week, and how active you were in the last weeks.
 
 ## Screenshots
 
-| Home | All tasks | Task | Edit task | Settings | Home (dark) |
-|---|---|---|---|---|---|
-| ![](screenshots/home.png) | ![](screenshots/tasks.png) | ![](screenshots/task-detail.png) | ![](screenshots/task-edit.png) | ![](screenshots/settings.png) | ![](screenshots/home-dark.png) |
+| Home | This week | All tasks | Task | Edit task | Settings | Home (dark) |
+|---|---|---|---|---|---|---|
+| ![](screenshots/home.png) | ![](screenshots/home-week.png) | ![](screenshots/tasks.png) | ![](screenshots/task-detail.png) | ![](screenshots/task-edit.png) | ![](screenshots/settings.png) | ![](screenshots/home-dark.png) |
 
 ## Setup
 
