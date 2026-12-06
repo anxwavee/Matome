@@ -5,7 +5,7 @@ It keeps your courses, tasks and deadlines in one place, so in a few seconds you
 what is coming this week, and how active you were in the last weeks.
 
 - **APK:** [Releases](https://github.com/anxwavee/Matome/releases)
-- **Demo video:** 
+- **Demo video:** https://youtu.be/J_2_FQDf_s8
 
 ## Features
 
