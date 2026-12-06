@@ -1,6 +1,8 @@
 # Matome
 
-**Matome** is a student organizer. It keeps your courses, tasks and deadlines in one place, so you can see what is due today and this week.
+**Matome** (まとめ, "summary / bringing together") is a student organizer for university.
+It keeps your courses, tasks and deadlines in one place, so in a few seconds you can see what is due today,
+what is coming this week, and how active you were in the last weeks.
 
 - **APK:** [Releases](https://github.com/anxwavee/Matome/releases)
 - **Demo video:** 
