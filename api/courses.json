@@ -4,7 +4,7 @@
     "name": "Android Development",
     "teacher": "M. Taskynbayeva",
     "room": "Room 402",
-    "progress": 0.6,
+    "progress": 0,
     "color": "Blue",
     "cover": "cover_android"
   },
@@ -13,7 +13,7 @@
     "name": "Machine Learning",
     "teacher": "D. Nurlanova",
     "room": "Room 215",
-    "progress": 0.3,
+    "progress": 0,
     "color": "Green",
     "cover": "cover_ml"
   },
@@ -22,7 +22,7 @@
     "name": "Algorithms and Data Structures",
     "teacher": "M. Omarov",
     "room": "Room 118",
-    "progress": 0.8,
+    "progress": 0,
     "color": "Yellow",
     "cover": "cover_algorithms"
   },
@@ -31,7 +31,7 @@
     "name": "Databases",
     "teacher": "K. Akhmetova",
     "room": "Room 305",
-    "progress": 0.1,
+    "progress": 0,
     "color": "Blue",
     "cover": "cover_databases"
   }
