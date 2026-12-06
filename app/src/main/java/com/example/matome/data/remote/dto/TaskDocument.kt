@@ -6,13 +6,11 @@ import com.google.firebase.firestore.ServerTimestamp
 
 data class TaskDocument(
     @DocumentId val id: String = "",
-    val courseId: Int = 0,
+    val courseRef: String? = null,
     val title: String = "",
     val description: String = "",
-    val deadline: String = "",
-    val timeLeft: String = "",
-    val urgent: Boolean = false,
-    val dueToday: Boolean = false,
+    val dueDate: Long? = null,
     val completed: Boolean = false,
+    val completedAt: Long? = null,
     @ServerTimestamp val createdAt: Timestamp? = null,
 )

@@ -2,8 +2,8 @@ $kind: collection
 name: Matome API
 description: |-
   REST API for the Matome student organiser app.
-  Backed by json-server using api/db.json.
-  Start the server with: npx json-server api/db.json --port 3000
+  Backed by json-server using db.json.
+  Start the server with: npx json-server db.json --port 3000
 variables:
   - key: base_url
     value: 'http://localhost:3000'

@@ -1,5 +1,6 @@
 package com.example.matome.di
 
+import com.example.matome.BuildConfig
 import com.example.matome.data.remote.MatomeApi
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -7,15 +8,17 @@ import org.koin.dsl.module
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
-private const val BASE_URL = "http://127.0.0.1:3000/"
+// the courses JSON is served straight from the GitHub repo (api/courses.json)
+private const val BASE_URL = "https://raw.githubusercontent.com/anxwavee/Matome/main/api/"
 
 val networkModule = module {
 
     single {
+        val logging = HttpLoggingInterceptor().apply {
+            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+        }
         OkHttpClient.Builder()
-            .addInterceptor(
-                HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BODY }
-            )
+            .addInterceptor(logging)
             .build()
     }
 

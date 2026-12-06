@@ -1,4 +1,4 @@
-package com.example.matome.notifications
+package com.example.matome.data.push
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -39,7 +39,7 @@ fun showNotification(context: Context, title: String, body: String) {
     val pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
 
     val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-        .setSmallIcon(R.drawable.ic_launcher_foreground)
+        .setSmallIcon(R.drawable.ic_notification)
         .setContentTitle(title)
         .setContentText(body)
         .setAutoCancel(true)
